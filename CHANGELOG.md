@@ -1,3 +1,43 @@
+## [3.0.0]
+
+> 适配 DSH 0.3.0（含 0.3.0-rc.2）。渠道包与「白嫖模型接入」页原样保留。
+
+### 🔧 兼容修补
+
+- **peer 范围补到 0.3.0**：`@deepseek-ai/dsh-commands`、`dsh-credentials`、`dsh-llm`
+  在原有范围后追加 `^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.3.0-rc.1`。DSH 0.3.0 的插件管理器
+  按 peer 判定兼容性；2.5.4 只到 `^0.2.0-rc.1`，所以 0.3.0-rc.2 下会显示「不兼容 / 未运行」。
+- **补上 `imageRequestTarget()`**：0.3 内核在含图请求上直接调用适配器方法，读取
+  `maxImageBytes` / `imageTargetBytes`；旧代码只有 `imageRequestPricing`。新方法同时返回
+  0.2.2 的 `maxBytes` 与 0.3 的两个字段，两个内核系列都能挂载。
+
+### 🛡️ 通道保留
+
+- `vendor/channel-pack/pack.js` **零改动**：WorkBuddy / CodeBuddy（含 11128 请求体折叠补丁）、
+  CodeArts、TRAE 用量缓存补丁全部保留。
+- `client.js` **零改动**：`TABS = ['channels']` 的精简界面与「白嫖模型接入」入口不受影响。
+- **未整体升级到上游 3.1.0**：上游 3.1.0 虽然支持 0.3.0，但上游从 2.7.1 起已移除
+  WorkBuddy / CodeBuddy 与 CodeArts 渠道，整体替换会删掉本仓库的核心通道。
+- **应用内升级改指向本仓库**：`src/updater.js` 的 `REPO` 改为 `feng-cpyja/dsh-our-free-model`。
+  否则升级器会读取上游 3.1.0 的签名清单，一键升级即失去上述通道。本仓库尚无自己的
+  `feed/manifest.json`，更新检查会失败关闭（不提供更新），不会误装上游版本。
+
+### ⚠️ 另一个插件导致的 React 报错
+
+截图中的 `dsh-image-gen TypeError: Cannot read properties of undefined (reading
+'ReactCurrentBatchConfig')` 归属 `dsh-image-gen`，不是本插件。DSH 0.3 的外壳运行 React 19，
+自带 React 18 副本的客户端插件无法渲染；官方升级指南要求改用共享模块表的 React 19。
+本插件的 `client.js` 通过 `require('react') / require('react-dom')` 取外壳的 React，
+不含自带副本。请更新或卸载 `dsh-image-gen`。
+
+### ✅ 验证
+
+- `node scripts/verify-sanitize.mjs vendor/channel-pack/pack.js` → `ALL_CHECKS_PASSED`
+- `node --check` 全部 JS 源码通过
+- 用真实 `@deepseek-ai/dsh-llm@0.3.0-rc.2`、`dsh-credentials@0.3.0-rc.2`、
+  `dsh-commands@0.3.0-rc.2`、`cordis@4.2.0`、`schemastery@3.20.0` 导入
+  `vendor/channel-pack/pack.js` → `PACK_IMPORT_OK`
+
 ## [2.5.4-1028修复]
 
 > 修正 2.5.4 的错误结论。2.5.4 声称根因是 `Web GUI` 字样、改掉即可；**该结论已被证伪**，

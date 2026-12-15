@@ -1,7 +1,7 @@
 # dsh-our-free-model（feng-cpyja 个人构建）
 
 > 本仓库是 [Ebony-Vinyl/dsh-our-free-model](https://github.com/Ebony-Vinyl/dsh-our-free-model) 的**个人维护构建**，
-> 在上游 2.5.3 基础上打了少量面向自用的补丁。上游能力、界面与完整文档见 [README-UPSTREAM.md](README-UPSTREAM.md)。
+> 在上游 2.5.4 基础上打了少量面向自用的补丁。上游能力、界面与完整文档见 [README-UPSTREAM.md](README-UPSTREAM.md)。
 
 [上游仓库](https://github.com/Ebony-Vinyl/dsh-our-free-model) ｜ [CHANGELOG](CHANGELOG.md) ｜ [上游原始 README](README-UPSTREAM.md)
 
@@ -16,16 +16,45 @@
 
 ---
 
-## 当前版本：2.5.4-1028修复
+## 当前版本：3.0.0
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | 2.5.4 |
+| 上游基线 | 2.5.4（保留 WorkBuddy / CodeBuddy、CodeArts 渠道） |
+| DSH 内核 | 0.1.2 / 0.1.7 / 0.2.0 / 0.2.1 / 0.2.2 / 0.3.0-rc.x |
 | Node | ^22.19.0 或 >=24.0.0 |
 | 依赖 | 零运行时依赖（jose / undici 已内联进 `vendor/channel-pack/pack.js`） |
 | 许可证 | MIT（见 [LICENSE](LICENSE)） |
 
-### 相对上游的改动
+### 3.0.0：适配 DSH 0.3.0（保留全部白嫖通道）
+
+DSH 0.3.0 把插件兼容性检查改为读取 `@deepseek-ai/dsh-*` 的 peer 范围，并把 Web 前端
+切到 React 19。2.5.4 的 peer 范围只到 `^0.2.0-rc.1`，因此 0.3.0-rc.2 下会被插件管理器
+判为不兼容并拒绝运行（截图中的红字提示）。
+
+本版只做两处兼容修补，**不动渠道包**：
+
+1. `package.json` 的三项 DSH peer 范围补上 `^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.3.0-rc.1`；
+2. `src/adapter.js` 增加 `imageRequestTarget()`，同时返回 0.2.2 的 `maxBytes` 与 0.3 的
+   `maxImageBytes` / `imageTargetBytes`，避免 0.3 内核在含图请求上直接调用缺失方法。
+
+`vendor/channel-pack/pack.js` 与 `client.js` 一行未改，WorkBuddy / CodeBuddy、CodeArts
+以及「白嫖模型接入」页全部保留。
+
+> **为什么没有直接升级到上游 3.1.0。** 上游 3.1.0 确实加了 `^0.3.0-rc.1`，但上游从
+> 2.7.1 起以产品政策为由移除了 WorkBuddy / CodeBuddy 与华为 CodeArts 渠道。整体换成
+> 3.1.0 会正好删掉本仓库要保住的通道，所以这里采用「2.5.4 + 0.3.0 兼容补丁」的路线。
+>
+> **应用内升级已改指向本仓库**（`src/updater.js` 的 `REPO`）。否则升级器会读到上游
+> 3.1.0 的签名清单，一键升级就把通道换没了；本仓库尚未发布自己的 `feed/manifest.json`，
+> 更新检查会安全地失败关闭（不提供更新），不会安装上游版本。
+
+> **截图里的 `ReactCurrentBatchConfig` 不是本插件。** 报错归属 `dsh-image-gen`，是它
+> 自带 React 18 副本、在 React 19 外壳下渲染导致；官方升级指南要求客户端插件改用共享
+> 模块表的 React 19。本插件的 `client.js` 一直通过 `require('react')` / `require('react-dom')`
+> 取外壳提供的 React，不含自带副本。请把 `dsh-image-gen` 更新到 React 19 构建，或先卸载它。
+
+### 相对上游 2.5.4 的渠道补丁
 
 只有一个功能性补丁，落在 `vendor/channel-pack/pack.js`，**新增 65 行、删除 8 行**。
 
@@ -98,7 +127,7 @@ dsh plugin add .
 
 ```bash
 npm pack
-dsh plugin add ./dsh-our-free-model-2.5.4-1028修复.tgz
+dsh plugin add ./dsh-our-free-model-3.0.0.tgz
 ```
 
 > 插件是纯挂载式的：不改内核、无构建步骤、零依赖。

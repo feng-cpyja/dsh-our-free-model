@@ -103,6 +103,28 @@ export class FreeModelAdapter {
     return FALLBACK_IMAGE_PRICING
   }
 
+  /**
+   * Keep normalized images as they arrived.
+   *
+   * DSH 0.2.2's attachment seam read `maxBytes`; DSH 0.3 reads `maxImageBytes`
+   * and `imageTargetBytes` and calls this method directly on the adapter. Emit
+   * all three names so the same structural adapter mounts on either kernel line
+   * without importing a version-pinned base class.
+   *
+   * @param {string} _provider
+   * @param {string} _model
+   * @param {{width: number, height: number, bytes: number}} image
+   */
+  imageRequestTarget(_provider, _model, image) {
+    return {
+      width: image.width,
+      height: image.height,
+      maxBytes: image.bytes,
+      maxImageBytes: image.bytes,
+      imageTargetBytes: image.bytes,
+    }
+  }
+
   /** Models this route advertises right now. */
   async listModels(provider) {
     const state = this.deps.state()

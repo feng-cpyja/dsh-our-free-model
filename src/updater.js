@@ -29,7 +29,16 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const REPO = 'Ebony-Vinyl/dsh-our-free-model'
+/**
+ * This personal build updates from its own repository, never from upstream.
+ *
+ * Upstream removed the WorkBuddy / CodeBuddy and CodeArts account channels in
+ * 2.7.1, so installing an upstream 3.x manifest would replace this build with
+ * one that lacks the free channels it exists to keep. Until this fork publishes
+ * its own signed manifest, the check fails closed (no update offered) instead
+ * of silently swapping in an upstream release.
+ */
+const REPO = 'feng-cpyja/dsh-our-free-model'
 
 /**
  * A GitHub raw proxy. On networks where `raw.githubusercontent.com` and
